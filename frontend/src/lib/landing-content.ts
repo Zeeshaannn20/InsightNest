@@ -14,8 +14,8 @@ export const BATCH = {
   startDateIso: "",
   // The advertised close date. enrolmentCloseIso feeds schema.org and must
   // stay in step with enrolmentNote.
-  enrolmentNote: "Enrollments close 10 November",
-  enrolmentCloseIso: "2026-11-10",
+  enrolmentNote: "Enrollment open for the next batch",
+  enrolmentCloseIso: "",
   timing: "Sat & Sun, 10:00 AM – 1:00 PM IST",
   language: "Hindi + English",
   whatsapp: "+91 63667 35759",
@@ -420,7 +420,7 @@ export const COMPARISON = {
     { label: "Resume + LinkedIn help", ours: "Yes, live sessions", others: ["Yes", "Yes", "Rare", "No"] },
     { label: "Interview prep", ours: "Yes + mock interviews", others: ["Yes", "Yes", "Rare", "No"] },
     { label: "Recordings", ours: "Lifetime access", others: ["Limited period", "Limited period", "Usually none", "Yes"] },
-    { label: "Loan or EMI needed", ours: "No — one payment", others: ["Usually EMI", "Usually loan", "Sometimes", "No"] },
+    { label: "Loan or EMI needed", ours: "No, one payment", others: ["Usually EMI", "Usually loan", "Sometimes", "No"] },
   ],
 };
 
@@ -533,7 +533,7 @@ export const COURSES = [
     tag: "Data & AI",
     icon: "query_stats",
     name: "Data Analytics with GenAI for Placement Bootcamp",
-    summary: "Turn raw data into business decisions, from your first spreadsheet to a full capstone.",
+    summary: "For people who like working with numbers. You start with spreadsheets and finish with a full business case built in SQL, Python and Power BI.",
     points: ["Excel, SQL, Python and Power BI", "Statistics and data storytelling", "Resume and interview prep"],
     enrollHref: "/courses/data-analytics#enrollment",
     curriculumHref: "/courses/data-analytics#curriculum",
@@ -542,7 +542,7 @@ export const COURSES = [
     tag: "Product & AI",
     icon: "rocket_launch",
     name: "Product Management with Generative AI",
-    summary: "Learn to decide what gets built and why, from user research to a product launch.",
+    summary: "For people who like solving user problems. You learn how products are researched, specified, measured and launched.",
     points: ["Strategy and user research", "PRDs, Agile, Figma and Jira", "Metrics, launch and AI for PMs"],
     enrollHref: "/courses/product-management#enrollment",
     curriculumHref: "/courses/product-management#curriculum",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import CourseEnrollmentSection from "@/components/CourseEnrollmentSection";
 import { CourseHero, FaqList, Instructor, SectionHeading, SiteShell } from "@/components/CourseParts";
-import { CourseJsonLd, FaqJsonLd } from "@/components/JsonLd";
+import { BreadcrumbJsonLd, CourseJsonLd, FaqJsonLd } from "@/components/JsonLd";
 import { BATCH, PM_FAQS, PM_MODULES, PRICE } from "@/lib/landing-content";
 import { pageMeta } from "@/lib/site";
 
@@ -25,9 +25,12 @@ export default function ProductManagementCoursePage() {
       />
       <FaqJsonLd faqs={PM_FAQS} />
 
+      <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Product Management", path: "/courses/product-management" }]} />
+
       <CourseHero
+        crumb="Product Management"
         title={NAME}
-        sub="Go from market research and user discovery to PRDs, product metrics and launch. Taught live by top-class industry instructors, using AI to build and present an end-to-end capstone."
+        sub="From market research and user discovery to PRDs, product metrics and launch, taught live on weekends by industry instructors. You finish by presenting an end-to-end capstone built with AI tools."
         points={[`${PM_MODULES.length} modules`, "Hands-on with Figma and Jira", "AI for product work", "End-to-end capstone"]}
       />
 
@@ -36,7 +39,7 @@ export default function ProductManagementCoursePage() {
           <SectionHeading eyebrow="Curriculum" title={`${PM_MODULES.length} modules, from first idea to product launch`} />
           <div className="grid md:grid-cols-2 gap-5">
             {PM_MODULES.map((m, i) => (
-              <div key={m.title} className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6">
+              <div key={m.title} className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6">
                 <p className="text-xs font-bold text-secondary tracking-wider">MODULE {String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-1 text-lg font-bold text-primary-container leading-snug">{m.title}</h3>
                 <p className="mt-2 text-sm text-on-surface-variant leading-relaxed">{m.body}</p>

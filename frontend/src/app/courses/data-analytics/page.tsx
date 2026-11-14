@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import CourseEnrollmentSection from "@/components/CourseEnrollmentSection";
 import { CourseHero, FaqList, Instructor, SectionHeading, SiteShell, Testimonials } from "@/components/CourseParts";
-import { CourseJsonLd, FaqJsonLd } from "@/components/JsonLd";
+import { BreadcrumbJsonLd, CourseJsonLd, FaqJsonLd } from "@/components/JsonLd";
 import { AUDIENCE_NO, AUDIENCE_YES, BATCH, CAREER_BLOCKS, COMPARISON, FAQS, MAJOR_PROJECTS, MINI_PROJECTS, PRICE, TRACKS } from "@/lib/landing-content";
+import { latestGuides } from "@/lib/guides";
 import { pageMeta } from "@/lib/site";
+import Link from "next/link";
 
 const NAME = "Data Analytics with GenAI for Placement Bootcamp";
 const DESCRIPTION =
@@ -11,7 +13,10 @@ const DESCRIPTION =
 
 export const metadata: Metadata = pageMeta("Live Data Analytics Course with GenAI", DESCRIPTION, "/courses/data-analytics");
 
-export default function DataAnalyticsCoursePage() {
+export const revalidate = 3600;
+
+export default async function DataAnalyticsCoursePage() {
+  const guides = await latestGuides();
   return (
     <SiteShell enrollHref="#enrollment">
       <CourseJsonLd
@@ -25,9 +30,12 @@ export default function DataAnalyticsCoursePage() {
       />
       <FaqJsonLd faqs={FAQS} />
 
+      <BreadcrumbJsonLd items={[{ name: "Home", path: "/" }, { name: "Data Analytics", path: "/courses/data-analytics" }]} />
+
       <CourseHero
+        crumb="Data Analytics"
         title={NAME}
-        sub="Excel, SQL, Python, Statistics, Power BI and Data Storytelling. Taught live by top-class industry instructors and built on 7 real projects."
+        sub="Excel, SQL, Python, statistics, Power BI and data storytelling, taught live on weekends by industry instructors and built around 7 real projects."
         note="Placement preparation covers your resume, LinkedIn, job applications and mock interviews. We do not guarantee a job."
         points={["16 live sessions over 8 weeks", "7 portfolio projects", "Lifetime recordings", "Career support included"]}
       />
@@ -37,7 +45,7 @@ export default function DataAnalyticsCoursePage() {
           <SectionHeading eyebrow="Curriculum" title="7 skill tracks in 8 weeks" />
           <div className="grid md:grid-cols-2 gap-5 items-start">
             {TRACKS.map((track, i) => (
-              <details key={track.id} open={i === 0} className="group bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6">
+              <details key={track.id} open={i === 0} className="group bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6">
                 <summary className="flex cursor-pointer list-none items-start justify-between gap-4 [&::-webkit-details-marker]:hidden">
                   <span>
                     <span className="block text-lg font-bold text-primary-container leading-snug">{track.name}</span>
@@ -69,7 +77,7 @@ export default function DataAnalyticsCoursePage() {
           <SectionHeading eyebrow="Projects" title="Build a portfolio with 7 real projects" />
           <div className="grid md:grid-cols-2 gap-5">
             {MAJOR_PROJECTS.map((p, i) => (
-              <div key={p.title} className="bg-primary-container text-white rounded-2xl p-6">
+              <div key={p.title} className="bg-primary-container text-white rounded-xl p-6">
                 <p className="text-xs font-bold text-white/70 tracking-wider">MAJOR PROJECT {i + 1}</p>
                 <h3 className="mt-1 text-lg font-bold leading-snug">{p.title}</h3>
                 <p className="mt-2 text-sm text-white/80 leading-relaxed">{p.body}</p>
@@ -79,7 +87,7 @@ export default function DataAnalyticsCoursePage() {
           </div>
           <div className="mt-5 grid md:grid-cols-3 gap-5">
             {MINI_PROJECTS.map((p) => (
-              <div key={p.title} className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6">
+              <div key={p.title} className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-6">
                 <p className="text-xs font-bold text-secondary tracking-wider">MINI PROJECT</p>
                 <h3 className="mt-1 font-bold text-primary-container leading-snug">{p.title}</h3>
                 <p className="mt-2 text-sm text-on-surface-variant leading-relaxed">{p.body}</p>
@@ -94,7 +102,7 @@ export default function DataAnalyticsCoursePage() {
           <SectionHeading eyebrow="Career support" title="Prepare for placements, live" sub={`Live classes run on ${BATCH.timing}, in ${BATCH.language}.`} />
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {CAREER_BLOCKS.map((block) => (
-              <div key={block.title} className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5">
+              <div key={block.title} className="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-5">
                 <h3 className="font-bold text-primary-container">{block.title}</h3>
                 <ul className="mt-3 space-y-1.5">
                   {block.items.map((item) => (
@@ -122,7 +130,7 @@ export default function DataAnalyticsCoursePage() {
               { title: "This is for you if", items: AUDIENCE_YES, icon: "check", color: "text-green-700" },
               { title: "This is not for you if", items: AUDIENCE_NO, icon: "close", color: "text-red-700" },
             ].map((list) => (
-              <div key={list.title} className="bg-surface-container-lowest rounded-2xl p-6 border border-outline-variant/30">
+              <div key={list.title} className="bg-surface-container-lowest rounded-xl p-6 border border-outline-variant/30">
                 <h3 className="font-bold text-primary-container mb-4">{list.title}</h3>
                 <ul className="space-y-3">
                   {list.items.map((item) => (
@@ -137,7 +145,7 @@ export default function DataAnalyticsCoursePage() {
           </div>
 
           <h3 className="mt-12 mb-4 text-xl font-bold text-primary-container">How we compare</h3>
-          <div className="overflow-x-auto rounded-2xl border border-outline-variant/30">
+          <div className="overflow-x-auto rounded-xl border border-outline-variant/30">
             <table className="w-full text-sm min-w-[640px]">
               <thead>
                 <tr className="bg-primary-container text-white">
@@ -172,6 +180,23 @@ export default function DataAnalyticsCoursePage() {
           <FaqList faqs={FAQS} />
         </div>
       </section>
+
+      {guides.length > 0 && (
+        <section className="py-16 bg-surface">
+          <div className="max-w-6xl mx-auto px-5">
+            <h2 className="text-2xl md:text-3xl font-bold text-primary-container">Free guides to start with</h2>
+            <ul className="mt-6 grid md:grid-cols-3 gap-6">
+              {guides.map((g) => (
+                <li key={g.slug} className="border-t-2 border-primary-container pt-4">
+                  <Link href={`/articles/${g.slug}`} className="text-lg font-bold leading-snug text-primary-container hover:text-secondary">
+                    {g.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </SiteShell>
   );
 }

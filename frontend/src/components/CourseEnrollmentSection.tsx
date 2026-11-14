@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import RazorpayButton from "./RazorpayButton";
-import Logo from "./Logo";
 import { BATCH, PRICE } from "@/lib/landing-content";
 
 interface CourseEnrollmentSectionProps {
@@ -147,11 +146,11 @@ export default function CourseEnrollmentSection({ courseSlug }: CourseEnrollment
             {isOpen ? "Enrollments Open" : isClosed ? "Admissions Closed" : "Coming Soon"}
           </div>
           <h2 className="text-3xl md:text-4xl font-extrabold text-primary-container mb-4">
-            {isComingSoon ? "Coming Soon" : isOpen ? "Start Your Journey Today" : "Cohort Enrollment"}
+            {isComingSoon ? "Coming Soon" : isOpen ? "Enroll in this course" : "Cohort Enrollment"}
           </h2>
           <p className="text-on-surface-variant max-w-2xl mx-auto text-lg">
             {isOpen 
-              ? "Secure your spot and get instant access to the student dashboard."
+              ? "Pay once and your student dashboard opens straight away."
               : isClosed 
                 ? "The current cohort is underway. Join the waitlist to be notified when the next batch opens."
                 : "Enrollments are opening soon. Register your interest below to be notified first."}
@@ -170,12 +169,8 @@ export default function CourseEnrollmentSection({ courseSlug }: CourseEnrollment
           {/* Left Column: Course details */}
           <div className="flex flex-col justify-between space-y-8">
             <div>
-              <div className="flex justify-start mb-6">
-                <Logo variant="img2" className="h-16 w-auto" />
-              </div>
-              
-              <h3 className="text-2xl font-bold text-primary-container mb-2 text-left">{course.title}</h3>
-              <p className="text-sm text-outline mb-6 text-left">{course.duration_weeks ? `${course.duration_weeks}-Week Live Cohort | ` : ''}AI-Powered Curriculum</p>
+<h3 className="text-2xl font-bold text-primary-container mb-2 text-left">{course.title}</h3>
+              <p className="text-sm text-outline mb-6 text-left">{course.duration_weeks ? `${course.duration_weeks}-week course · ` : ''}Live online course</p>
               
               {isOpen && (
                 <div className="bg-surface rounded-2xl p-6 border border-outline-variant/30 mb-6 text-center">
@@ -248,14 +243,14 @@ export default function CourseEnrollmentSection({ courseSlug }: CourseEnrollment
               ) : (
                 <div className="space-y-6 text-left">
                   <div>
-                    <h4 className="text-2xl font-bold text-primary-container mb-2">Secure Your Spot</h4>
+                    <h4 className="text-2xl font-bold text-primary-container mb-2">Enroll now</h4>
                     <p className="text-xs text-on-surface-variant leading-relaxed">
-                      Complete your payment via Razorpay. You will instantly receive dashboard access and a welcome email.
+                      After payment you can log in to your dashboard and see the class schedule.
                     </p>
                   </div>
                   <RazorpayButton courseId={course.id} courseTitle={course.title} courseSlug={courseSlug} pricePaise={course.price_paise} />
                   <div className="flex items-center gap-2 justify-center text-xs text-on-surface-variant mt-4">
-                    <span className="material-symbols-outlined text-sm">lock</span> Secure 128-bit SSL Checkout
+                    <span className="material-symbols-outlined text-sm">lock</span> Payments are processed securely by Razorpay
                   </div>
                 </div>
               )

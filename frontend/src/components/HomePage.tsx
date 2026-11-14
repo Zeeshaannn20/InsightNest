@@ -1,73 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Logo from "@/components/Logo";
-import { FaqList, Instructor, SectionHeading, Testimonials } from "@/components/CourseParts";
+import { FaqList, Instructor } from "@/components/CourseParts";
 import { OrganizationJsonLd, FaqJsonLd } from "@/components/JsonLd";
-import {
-  BATCH,
-  CAREER_BLOCKS,
-  CAREER_CASE,
-  COURSES,
-  DIFFERENTIATORS,
-  HOME_FAQS,
-  PRICE,
-  STATS,
-} from "@/lib/landing-content";
+import { BATCH, CAREER_CASE, COURSES, HOME_FAQS, PRICE, STATS, TESTIMONIALS } from "@/lib/landing-content";
 
 const price = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
-/* ---------------------------------- bits --------------------------------- */
+export type GuideLink = { slug: string; title: string; excerpt: string | null };
 
-// Each of the five screens is at least one viewport tall (less the 5rem
-// navbar), so the page reads as five scrolls, each ending in a CTA.
-const SCREEN = "min-h-[calc(100svh-5rem)] flex flex-col justify-center py-16 md:py-20 scroll-mt-20";
+const WEEK = [
+  { when: "Saturday", what: "Live class", detail: "A concept is taught, then applied to a real dataset or product problem in the same session." },
+  { when: "Sunday", what: "Project lab", detail: "You work on your project with the instructor in the room and clear your doubts live." },
+  { when: "Weekdays", what: "Practice", detail: "Four to six hours of practice on your own time. Every class is recorded if you miss one." },
+];
 
-/** The call to action that closes every screen. */
-function CtaBand({
-  title,
-  sub,
-  primary = "Choose Your Course",
-  href = "#courses",
-}: {
-  title: string;
-  sub: string;
-  primary?: string;
-  href?: string;
-}) {
+function Heading({ title, sub }: { title: string; sub?: string }) {
   return (
-    <div className="mt-12 relative overflow-hidden rounded-3xl bg-primary-container text-white px-6 py-8 md:px-10 md:py-9 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-      <div className="absolute -top-24 -right-16 w-72 h-72 bg-secondary/30 rounded-full blur-[90px] pointer-events-none" />
-      <div className="relative">
-        <p className="text-xl md:text-2xl font-bold leading-snug text-balance">{title}</p>
-        <p className="mt-1.5 text-white/65">{sub}</p>
-      </div>
-      <div className="relative flex flex-wrap gap-3 shrink-0">
-        <a
-          href={href}
-          className="bg-secondary text-on-secondary px-6 py-3.5 rounded-xl font-bold hover:bg-secondary/90 transition-all btn-press shadow-lg shadow-secondary/25"
-        >
-          {primary}
-        </a>
-        <a
-          href={BATCH.whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="border border-white/25 px-6 py-3.5 rounded-xl font-bold hover:bg-white/10 transition-all flex items-center gap-2"
-        >
-          <span className="material-symbols-outlined text-[20px]">chat</span>
-          WhatsApp us
-        </a>
-      </div>
+    <div className="max-w-2xl mb-10">
+      <h2 className="text-3xl md:text-4xl font-bold leading-tight text-primary-container text-balance">{title}</h2>
+      {sub && <p className="mt-3 text-lg leading-relaxed text-on-surface-variant">{sub}</p>}
     </div>
   );
 }
 
-/* ---------------------------------- page --------------------------------- */
-
-export default function HomePage() {
-  const observerRef = useRef<IntersectionObserver | null>(null);
+export default function HomePage({ guides }: { guides: GuideLink[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   // A menu left open while the page scrolls behind it is disorienting, so the
@@ -79,436 +38,270 @@ export default function HomePage() {
     };
   }, [menuOpen]);
 
-  useEffect(() => {
-    observerRef.current = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("animate-slide-up");
-            observerRef.current?.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    const elements = document.querySelectorAll(".reveal-on-scroll");
-    elements.forEach((el) => observerRef.current?.observe(el));
-    return () => observerRef.current?.disconnect();
-  }, []);
+  const links = [
+    { href: "/courses/data-analytics", label: "Data Analytics" },
+    { href: "/courses/product-management", label: "Product Management" },
+    { href: "/articles", label: "Guides" },
+    { href: "#faq", label: "FAQ" },
+  ];
 
   return (
     <div className="min-h-screen bg-background text-on-background">
-      {/* Structured data — how search and AI answer engines read this page */}
       <OrganizationJsonLd />
       <FaqJsonLd faqs={HOME_FAQS} />
 
-      {/* Navbar */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-surface/80 backdrop-blur-md border-b border-outline-variant/30">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <Link href="/" className="flex items-center">
-            <Logo variant="img1" className="h-16 w-auto" />
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-surface border-b border-outline-variant/40">
+        <div className="max-w-6xl mx-auto px-5 h-20 flex items-center justify-between gap-6">
+          <Link href="/" className="flex items-center" aria-label="InsightNest home">
+            <Logo variant="img1" className="h-14 w-auto" />
           </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <Link href="/courses/data-analytics" className="text-on-surface hover:text-secondary font-medium transition-colors">Data Analytics</Link>
-            <Link href="/courses/product-management" className="whitespace-nowrap text-on-surface hover:text-secondary font-medium transition-colors">Product Management</Link>
-            <a href="#instructor" className="text-on-surface hover:text-secondary font-medium transition-colors">Instructors</a>
-            <a href="#faq" className="text-on-surface hover:text-secondary font-medium transition-colors">FAQ</a>
-                        <Link href="/articles" className="hidden lg:block text-on-surface hover:text-secondary font-medium transition-colors">Articles</Link>
+          <div className="hidden md:flex items-center gap-7">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} className="whitespace-nowrap text-on-surface hover:text-secondary font-medium">
+                {l.label}
+              </Link>
+            ))}
           </div>
-          <div className="flex items-center gap-3 md:gap-4">
-            <Link href="/login" className="text-on-surface hover:text-secondary font-medium transition-colors hidden md:block">Login</Link>
-            <a href="#courses" className="inline-flex items-center min-h-11 whitespace-nowrap bg-secondary text-on-secondary px-4 md:px-5 py-2 rounded-full font-semibold hover:bg-secondary/90 transition-all btn-press shadow-md text-sm md:text-base">
-              Enroll Now
+          <div className="flex items-center gap-3">
+            <Link href="/login" className="hidden md:block py-3 text-on-surface hover:text-secondary font-medium">Log in</Link>
+            <a href="#courses" className="hidden sm:inline-flex items-center min-h-11 px-5 rounded-lg bg-secondary text-on-secondary font-semibold hover:bg-secondary/90">
+              View courses
             </a>
-
-            {/* Without this the only things reachable on a phone were the logo
-                and Enroll Now — an existing student had no way to sign in. */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
-              className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-on-surface rounded-xl hover:bg-surface-container-low transition-colors"
+              className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-on-surface rounded-lg hover:bg-surface-container-low"
             >
-              <span className="material-symbols-outlined text-[26px]">
-                {menuOpen ? "close" : "menu"}
-              </span>
+              <span className="material-symbols-outlined text-[26px]" aria-hidden="true">{menuOpen ? "close" : "menu"}</span>
             </button>
           </div>
         </div>
-
-        {/* Mobile menu */}
         {menuOpen && (
-          <div className="md:hidden border-t border-outline-variant/30 bg-surface animate-slide-down">
-            <div className="px-6 py-3 flex flex-col">
-              {[
-                { href: "#courses", label: "Courses" },
-                { href: "#instructor", label: "Instructors" },
-                { href: "#faq", label: "FAQ" },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="py-3.5 text-on-surface font-medium border-b border-outline-variant/20 active:text-secondary"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <Link
-                href="/courses/data-analytics"
-                onClick={() => setMenuOpen(false)}
-                className="py-3.5 text-on-surface font-medium border-b border-outline-variant/20 active:text-secondary"
-              >
-                Data Analytics
+          <div className="md:hidden border-t border-outline-variant/40 bg-surface px-5 py-2 flex flex-col">
+            {[...links, { href: "/login", label: "Log in to your dashboard" }].map((l) => (
+              <Link key={l.href} href={l.href} onClick={() => setMenuOpen(false)} className="py-3.5 font-medium text-on-surface border-b border-outline-variant/30 last:border-0">
+                {l.label}
               </Link>
-              <Link
-                href="/courses/product-management"
-                onClick={() => setMenuOpen(false)}
-                className="py-3.5 text-on-surface font-medium border-b border-outline-variant/20 active:text-secondary"
-              >
-                Product Management
-              </Link>
-              <Link
-                href="/articles"
-                onClick={() => setMenuOpen(false)}
-                className="py-3.5 text-on-surface font-medium border-b border-outline-variant/20 active:text-secondary"
-              >
-                Articles
-              </Link>
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="mt-3 mb-2 py-3 text-center rounded-xl border border-outline-variant font-semibold text-primary-container active:bg-surface-container-low"
-              >
-                Log in to your dashboard
-              </Link>
-            </div>
+            ))}
           </div>
         )}
       </nav>
 
-      {/* pb-28 clears the ~70px sticky price bar with room to spare; without
-          it the footer sits underneath and the last links are untappable. */}
-      <main className="pt-20 pb-28 md:pb-0">
-        {/* ------------------------- SCREEN 1 · HERO ------------------------ */}
-        <section id="courses" className={`relative overflow-hidden bg-primary-container text-white ${SCREEN} max-md:py-6!`}>
-          <div className="absolute -top-40 -right-32 w-[36rem] h-[36rem] bg-secondary/30 rounded-full blur-[140px] pointer-events-none" />
-          <div className="absolute -bottom-52 -left-20 w-[30rem] h-[30rem] bg-secondary-container/20 rounded-full blur-[130px] pointer-events-none" />
+      <main className="pt-20">
+        {/* Hero: the offer and both courses, so a phone visitor sees both without scrolling far. */}
+        <section id="courses" className="bg-primary-container text-white scroll-mt-20">
+          <div className="max-w-6xl mx-auto px-5 pt-10 pb-12 md:pt-16 md:pb-16">
+            <p className="text-sm font-semibold text-secondary-container">{BATCH.enrolmentNote} · {BATCH.timing}</p>
+            <h1 className="mt-3 max-w-3xl text-[2.1rem] leading-[1.1] md:text-[3.4rem] font-bold text-balance">
+              Live data analytics and product management courses
+            </h1>
+            <p className="hidden sm:block mt-4 max-w-2xl text-lg text-white/80 leading-relaxed">
+              Eight weeks of live weekend classes, real projects and placement preparation, taught in {BATCH.language} by
+              industry instructors. {price(PRICE.now)} per course.
+            </p>
 
-          {/* On a phone the cards come before the numbers, so both courses are seen first. */}
-          <div className="relative w-full max-w-7xl mx-auto px-6 grid lg:grid-cols-[1.5fr_1fr] gap-6 lg:gap-8 lg:items-end">
-              <div>
-                <div className="inline-flex items-center gap-2 bg-white/10 border border-white/15 rounded-full px-4 py-1.5 text-xs font-semibold tracking-wide backdrop-blur-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  Live weekend batch · {BATCH.enrolmentNote}
-                </div>
-                <h1 className="mt-4 text-3xl md:text-5xl font-bold tracking-tight leading-[1.08] text-balance">
-                  Live Data Analytics and Product Management Courses with GenAI
-                </h1>
-                <p className="hidden md:block mt-4 text-lg text-white/75 leading-relaxed max-w-2xl">
-                  Taught live on weekends by top-class industry instructors. Build a real portfolio and get career support for {price(PRICE.now)} per course.
-                </p>
-              </div>
-
-              <div className="order-last lg:order-none grid grid-cols-4 gap-3 lg:pb-1">
-                {STATS.map((s) => (
-                  <div key={s.label}>
-                    <p className="text-2xl md:text-3xl font-bold tracking-tight tabular-nums">{s.value}</p>
-                    <p className="mt-0.5 text-[11px] md:text-xs text-white/70 leading-snug">{s.label}</p>
-                  </div>
-                ))}
-              </div>
-
-            <div className="lg:col-span-2 grid md:grid-cols-2 gap-4 md:gap-5">
+            <div className="mt-8 grid md:grid-cols-2 gap-4 md:gap-5">
               {COURSES.map((c) => (
-                <div
-                  key={c.name}
-                  className="flex flex-col bg-white/10 border border-white/15 rounded-3xl p-5 md:p-7 backdrop-blur-md shadow-2xl"
-                >
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-secondary-container">
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">{c.icon}</span>
-                    {c.tag}
-                  </div>
-                  <h2 className="mt-2 md:mt-3 text-xl md:text-2xl font-bold leading-snug text-balance">{c.name}</h2>
-                  <p className="hidden md:block mt-2 text-sm text-white/75 leading-relaxed">{c.summary}</p>
-                  <ul className="hidden md:block mt-4 mb-6 space-y-2 text-sm">
+                <article key={c.name} className="flex flex-col bg-surface-container-lowest text-on-surface rounded-xl p-5 md:p-7">
+                  <p className="text-sm font-semibold text-secondary">{c.tag.replace(" & AI", "")} · 8 weeks · Live</p>
+                  <h2 className="mt-1.5 text-xl md:text-2xl font-bold leading-snug text-primary-container">{c.name}</h2>
+                  <p className="hidden md:block mt-3 text-on-surface-variant leading-relaxed">{c.summary}</p>
+                  <ul className="hidden md:block mt-4 mb-6 space-y-1.5 text-[15px] text-on-surface">
                     {c.points.map((point) => (
-                      <li key={point} className="flex items-center gap-2.5 text-white/85">
-                        <span className="material-symbols-outlined text-[18px] text-green-400" aria-hidden="true">check_circle</span>
+                      <li key={point} className="pl-4 relative before:absolute before:left-0 before:top-[0.65em] before:w-1.5 before:h-1.5 before:rounded-full before:bg-secondary">
                         {point}
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-3 md:mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <div className="mt-4 md:mt-auto pt-4 border-t border-outline-variant/40 flex flex-wrap items-center justify-between gap-3">
                     <p className="flex items-baseline gap-2">
-                      <span className="text-2xl md:text-3xl font-bold tracking-tight">{price(PRICE.now)}</span>
-                      <span className="text-white/60 line-through">{price(PRICE.was)}</span>
+                      <span className="text-2xl font-bold text-primary-container">{price(PRICE.now)}</span>
+                      <span className="text-on-surface-variant line-through">{price(PRICE.was)}</span>
                     </p>
-                    <div className="flex items-center gap-4">
-                      <Link href={c.curriculumHref} className="py-3 text-sm font-semibold text-white/85 underline underline-offset-4 hover:text-white">
-                        Curriculum
+                    <div className="flex items-center gap-2">
+                      <Link href={c.curriculumHref.split("#")[0]} className="inline-flex items-center min-h-11 px-4 rounded-lg border border-outline-variant font-semibold text-primary-container hover:border-secondary">
+                        Details
                       </Link>
-                      <Link
-                        href={c.enrollHref}
-                        className="bg-secondary text-on-secondary px-6 py-3 rounded-xl font-bold hover:bg-secondary/90 transition-all btn-press shadow-lg shadow-secondary/25"
-                      >
-                        Enroll Now
+                      <Link href={c.enrollHref} className="inline-flex items-center min-h-11 px-5 rounded-lg bg-secondary text-on-secondary font-semibold hover:bg-secondary/90">
+                        Enroll
                       </Link>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
+
+            <dl className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-y-5 border-t border-white/15 pt-6">
+              {STATS.map((s) => (
+                <div key={s.label}>
+                  <dd className="text-2xl md:text-3xl font-bold tabular-nums">{s.value}</dd>
+                  <dt className="text-sm text-white/70">{s.label}</dt>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        {/* ---------------------------- INSTRUCTOR --------------------------- */}
-        <section id="instructor" className="bg-surface py-16 md:py-20 scroll-mt-20">
-          <div className="max-w-7xl mx-auto px-6">
+        <section className="bg-surface py-16 md:py-20">
+          <div className="max-w-6xl mx-auto px-5">
+            <Heading
+              title="How a week works"
+              sub="Both courses follow the same rhythm, built around people who study alongside a job or college."
+            />
+            <ol className="grid md:grid-cols-3 gap-px bg-outline-variant/40 border border-outline-variant/40 rounded-xl overflow-hidden">
+              {WEEK.map((w) => (
+                <li key={w.when} className="bg-surface-container-lowest p-6">
+                  <p className="text-sm font-semibold text-secondary">{w.when}</p>
+                  <h3 className="mt-1 text-xl font-bold text-primary-container">{w.what}</h3>
+                  <p className="mt-2 text-on-surface-variant leading-relaxed">{w.detail}</p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 max-w-3xl text-on-surface-variant leading-relaxed">
+              Placement preparation runs through both courses: your LinkedIn profile, resume, job applications and mock
+              interviews. We prepare you for interviews; we do not promise a job.
+            </p>
+          </div>
+        </section>
+
+        <section id="instructors" className="bg-surface-container-low py-16 md:py-20 scroll-mt-20">
+          <div className="max-w-6xl mx-auto px-5">
             <Instructor />
           </div>
         </section>
 
-        {/* ------------------------- WHY THESE SKILLS ----------------------- */}
-        <section id="why-these-skills" className="bg-surface-container-low py-16 md:py-20 scroll-mt-20">
-          <div className="max-w-7xl mx-auto px-6">
-            <SectionHeading
-              eyebrow="Why these skills"
-              title="Why learn this, and what does it pay?"
-              sub="Both careers reward people who can use evidence to make better business decisions. Here is what each one offers."
+        <section className="bg-surface py-16 md:py-20">
+          <div className="max-w-6xl mx-auto px-5">
+            <Heading
+              title="What these careers pay in India"
+              sub="Approximate market ranges, so you can judge whether the skill is worth your time."
             />
-            <div className="grid md:grid-cols-2 gap-5">
+            <div className="grid md:grid-cols-2 gap-8">
               {CAREER_CASE.map((c) => (
-                <div key={c.field} className="flex flex-col bg-surface-container-lowest border border-outline-variant/30 rounded-3xl p-6 md:p-7">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined" aria-hidden="true">{c.icon}</span>
-                    </div>
-                    <h3 className="text-xl font-bold text-primary-container">{c.field}</h3>
-                  </div>
-                  <ul className="mt-5 mb-6 space-y-3">
+                <div key={c.field}>
+                  <h3 className="text-xl font-bold text-primary-container">{c.field}</h3>
+                  <ul className="mt-3 space-y-2 text-on-surface-variant leading-relaxed">
                     {c.why.map((line) => (
-                      <li key={line} className="flex gap-2.5 text-sm text-on-surface leading-relaxed">
-                        <span className="material-symbols-outlined text-[18px] leading-5 text-secondary shrink-0" aria-hidden="true">check</span>
-                        {line}
-                      </li>
+                      <li key={line}>{line}</li>
                     ))}
                   </ul>
-                  <div className="mt-auto">
-                    <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-2">Typical market pay in India</p>
-                    <dl className="grid grid-cols-3 gap-2">
+                  <table className="mt-5 w-full text-left">
+                    <tbody>
                       {c.pay.map((row) => (
-                        <div key={row.level} className="bg-surface-container-low rounded-xl p-3">
-                          <dt className="text-xs text-on-surface-variant leading-snug">{row.level}</dt>
-                          <dd className="mt-1 text-sm md:text-base font-bold text-primary-container leading-snug">{row.range}</dd>
-                        </div>
+                        <tr key={row.level} className="border-t border-outline-variant/50">
+                          <th scope="row" className="py-2.5 font-normal text-on-surface-variant">{row.level}</th>
+                          <td className="py-2.5 text-right font-semibold text-primary-container tabular-nums">{row.range}</td>
+                        </tr>
                       ))}
-                    </dl>
-                    {c.note && <p className="mt-3 text-xs text-on-surface-variant leading-relaxed">{c.note}</p>}
-                  </div>
+                    </tbody>
+                  </table>
+                  {c.note && <p className="mt-3 text-sm text-on-surface-variant leading-relaxed">{c.note}</p>}
                 </div>
               ))}
             </div>
-            <p className="mt-5 text-xs text-on-surface-variant leading-relaxed max-w-4xl">
-              Approximate market ranges from 2026 salary guides citing Glassdoor. Pay varies by city, company and experience. These
-              are general market figures, not InsightNest student results or a promise of any job or salary.
+            <p className="mt-8 text-sm text-on-surface-variant max-w-3xl">
+              Sources: 2026 salary guides citing Glassdoor. Pay varies by city, company and experience. These are market
+              figures, not InsightNest student results or a promise of any salary.
             </p>
           </div>
         </section>
 
-        {/* -------------------------- SCREEN 2 · WHY ------------------------ */}
-        <section className={`bg-surface ${SCREEN}`}>
-          <div className="w-full max-w-7xl mx-auto px-6 reveal-on-scroll">
-            <SectionHeading
-              eyebrow="Why InsightNest"
-              title="Most people don’t fail at learning a new skill. They fail at finishing."
-              sub="Recorded courses leave you with half-finished videos and no answer to the question every interviewer asks:"
-            />
-
-            <blockquote className="max-w-3xl border-l-4 border-secondary bg-surface-container-low rounded-r-2xl px-7 py-5 mb-10">
-              <p className="text-lg md:text-xl font-medium text-primary-container leading-snug italic">
-                “Walk me through a project you built and the business decision it changed.”
-              </p>
-            </blockquote>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {DIFFERENTIATORS.map((d, i) => (
-                <div
-                  key={d.title}
-                  className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-6 hover:shadow-card transition-shadow"
-                >
-                  <div className="w-11 h-11 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center">
-                    <span className="material-symbols-outlined">{d.icon}</span>
-                  </div>
-                  <p className="mt-4 text-xs font-bold text-secondary tracking-wider">
-                    {String(i + 1).padStart(2, "0")}
-                  </p>
-                  <h3 className="mt-1 font-bold text-primary-container leading-snug">{d.title}</h3>
-                  <p className="mt-2 text-sm text-on-surface-variant leading-relaxed">{d.body}</p>
-                </div>
+        <section className="bg-surface-container-low py-16 md:py-20">
+          <div className="max-w-6xl mx-auto px-5">
+            <Heading title="From our students" />
+            <div className="grid md:grid-cols-3 gap-8">
+              {TESTIMONIALS.map((t) => (
+                <figure key={t.name} className="border-l-2 border-secondary pl-5">
+                  <blockquote className="text-on-surface leading-relaxed">“{t.quote}”</blockquote>
+                  <figcaption className="mt-4">
+                    <span className="block font-semibold text-primary-container">{t.name}</span>
+                    <span className="text-sm text-on-surface-variant">{t.role}</span>
+                  </figcaption>
+                </figure>
               ))}
             </div>
-
-            <CtaBand
-              title="Stop starting over. Finish this time."
-              sub={`Live classes, real projects and career support for ${price(PRICE.now)}.`}
-            />
           </div>
         </section>
 
-        {/* ------------------- SOCIAL PROOF · TESTIMONIALS ------------------ */}
-        <section className="bg-surface-container-low py-16 md:py-20 border-b border-outline-variant/20">
-          <div className="w-full max-w-7xl mx-auto px-6 reveal-on-scroll">
-            <Testimonials />
-          </div>
-        </section>
-
-        {/* ---------------------- SCREEN 4 · HOW IT WORKS ------------------- */}
-        <section className={`bg-surface ${SCREEN}`}>
-          <div className="w-full max-w-7xl mx-auto px-6 reveal-on-scroll">
-            <SectionHeading
-              eyebrow="Live weekends + career launchpad"
-              title="Learn live on weekends. Leave ready to get hired."
-            />
-
-            <div className="grid lg:grid-cols-[1fr_1.4fr] gap-6">
-              <div className="bg-surface-container-low rounded-3xl p-6 md:p-7 space-y-5">
-                {[
-                  { icon: "cast_for_education", day: "Saturday", title: "Concept + live build on a real dataset" },
-                  { icon: "groups", day: "Sunday", title: "Project lab + open doubt clearing" },
-                ].map((s) => (
-                  <div key={s.day} className="flex gap-4">
-                    <span className="material-symbols-outlined text-secondary text-3xl">{s.icon}</span>
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-secondary">{s.day}</p>
-                      <p className="font-bold text-primary-container">{s.title}</p>
-                    </div>
-                  </div>
-                ))}
-                <div className="pt-5 border-t border-outline-variant/30 grid grid-cols-2 gap-4 text-sm">
-                  {[
-                    { label: "Timing", value: BATCH.timing },
-                    { label: "Language", value: BATCH.language },
-                    { label: "Duration", value: "8 weeks, 16 sessions" },
-                    { label: "Missed a class?", value: "Lifetime recordings" },
-                  ].map((m) => (
-                    <div key={m.label}>
-                      <p className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{m.label}</p>
-                      <p className="mt-0.5 font-semibold text-primary-container leading-snug">{m.value}</p>
-                    </div>
-                  ))}
-                </div>
+        {guides.length > 0 && (
+          <section className="bg-surface py-16 md:py-20">
+            <div className="max-w-6xl mx-auto px-5">
+              <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+                <h2 className="text-3xl md:text-4xl font-bold text-primary-container">Free career guides</h2>
+                <Link href="/articles" className="py-2 font-semibold text-secondary hover:underline">All guides</Link>
               </div>
-
-              <div className="grid sm:grid-cols-2 gap-4">
-                {CAREER_BLOCKS.map((block) => (
-                  <div
-                    key={block.title}
-                    className="flex items-center gap-3 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl p-5"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[20px]" aria-hidden="true">{block.icon}</span>
-                    </div>
-                    <h3 className="font-bold text-primary-container">{block.title}</h3>
-                  </div>
+              <div className="grid md:grid-cols-3 gap-6">
+                {guides.map((g) => (
+                  <Link key={g.slug} href={`/articles/${g.slug}`} className="group block border-t-2 border-primary-container pt-4">
+                    <h3 className="text-lg font-bold leading-snug text-primary-container group-hover:text-secondary">{g.title}</h3>
+                    {g.excerpt && <p className="mt-2 text-on-surface-variant leading-relaxed line-clamp-3">{g.excerpt}</p>}
+                  </Link>
                 ))}
               </div>
             </div>
+          </section>
+        )}
 
-            <CtaBand
-              title={`Live classes, projects and career prep. All for ${price(PRICE.now)}.`}
-              sub={`That’s ${price(Math.round(PRICE.now / 16))} per live session, less than an hour with a private tutor.`}
-                          />
+        <section id="faq" className="bg-surface-container-low py-16 md:py-20 scroll-mt-20">
+          <div className="max-w-6xl mx-auto px-5 grid lg:grid-cols-[1fr_1.6fr] gap-10">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold text-primary-container">Common questions</h2>
+              <p className="mt-3 text-on-surface-variant leading-relaxed">
+                Anything else? WhatsApp us on{" "}
+                <a href={BATCH.whatsappLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-secondary underline underline-offset-2">
+                  {BATCH.whatsapp}
+                </a>
+                .
+              </p>
+            </div>
+            <FaqList faqs={HOME_FAQS} />
           </div>
         </section>
 
-        {/* ---------------------- SCREEN 5 · ENROL + FAQ -------------------- */}
-        <section className="bg-surface-container-low border-t border-outline-variant/20">
-          <div id="faq" className="scroll-mt-24 max-w-7xl mx-auto px-6 py-16 md:py-20">
-            <div className="grid lg:grid-cols-[1fr_1.6fr] gap-10">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] mb-3 text-secondary">FAQ</p>
-                <h2 className="text-3xl font-bold tracking-tight text-primary-container text-balance">
-                  Questions people actually ask
-                </h2>
-                <p className="mt-3 text-on-surface-variant">
-                  Still unsure? Message us and we usually reply within a few hours.
-                </p>
-              </div>
-              <div>
-                <FaqList faqs={HOME_FAQS} />
-              </div>
+        <section className="bg-primary-container text-white py-14">
+          <div className="max-w-6xl mx-auto px-5 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-bold">Not sure which course fits you?</h2>
+              <p className="mt-2 text-white/80">Message us and we will help you choose, honestly.</p>
             </div>
-
-            <CtaBand
-              title="Two months from now, you could have a real portfolio."
-              sub={`${BATCH.enrolmentNote}. One payment, everything included.`}
-            />
+            <div className="flex flex-wrap gap-3">
+              <a href={BATCH.whatsappLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 px-5 rounded-lg bg-surface-container-lowest text-primary-container font-semibold hover:bg-white/90">
+                WhatsApp us
+              </a>
+              <a href="#courses" className="inline-flex items-center min-h-11 px-5 rounded-lg border border-white/40 font-semibold hover:bg-white/10">
+                Compare courses
+              </a>
+            </div>
           </div>
         </section>
       </main>
 
-      {/* Sticky mobile CTA */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface/95 backdrop-blur-md border-t border-outline-variant/30 px-4 py-3 flex items-center justify-between gap-4">
-        <div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold text-primary-container">{price(PRICE.now)}</span>
-            <span className="text-sm text-outline line-through">{price(PRICE.was)}</span>
-          </div>
-          <p className="text-[11px] text-on-surface-variant">2 courses · per course</p>
-        </div>
-        <a
-          href="#courses"
-          className="bg-secondary text-on-secondary px-6 py-3 rounded-xl font-bold text-sm shadow-md btn-press"
-        >
-          Choose Course
-        </a>
-      </div>
-
-      {/* Footer */}
-      <footer className="bg-surface-container-low text-on-surface-variant py-16 border-t border-outline-variant/30">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div className="space-y-4 md:col-span-2">
-            <Link href="/" className="flex items-center">
-              <Logo variant="img2" className="h-14 w-auto" />
-            </Link>
-            <p className="text-sm max-w-sm">
-              Live, project-first training in data analytics and product management. Built for people switching careers on weekends.
-            </p>
-            <div className="text-sm space-y-1 pt-2">
-              <p className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">chat</span>
-                {BATCH.whatsapp}
-              </p>
-              <p className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">mail</span>
-                <a href={`mailto:${BATCH.email}`} className="inline-block py-1.5 hover:text-secondary transition-colors">
-                  {BATCH.email}
-                </a>
-              </p>
-            </div>
+      <footer className="bg-surface text-on-surface-variant py-12 border-t border-outline-variant/40">
+        <div className="max-w-6xl mx-auto px-5 grid gap-8 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="space-y-3 text-sm">
+            <Link href="/" className="inline-flex"><Logo variant="img2" className="h-12 w-auto" /></Link>
+            <p className="max-w-sm">Live training in data analytics and product management.</p>
+            <p>{BATCH.whatsapp} · {BATCH.email}</p>
           </div>
           <div>
-            <h4 className="text-on-surface font-bold mb-4">Courses</h4>
-            <ul className="space-y-3 text-sm">
-              <li><Link href="/courses/data-analytics" className="inline-block py-1.5 hover:text-secondary transition-colors">Data Analytics</Link></li>
-              <li><Link href="/courses/product-management" className="inline-block py-1.5 hover:text-secondary transition-colors">Product Management</Link></li>
-              <li><Link href="/articles" className="inline-block py-1.5 hover:text-secondary transition-colors">Articles</Link></li>
-              <li><a href="#faq" className="inline-block py-1.5 hover:text-secondary transition-colors">FAQ</a></li>
+            <h3 className="text-on-surface font-bold mb-2">Courses</h3>
+            <ul className="text-sm">
+              <li><Link href="/courses/data-analytics" className="inline-block py-2 hover:text-secondary">Data Analytics</Link></li>
+              <li><Link href="/courses/product-management" className="inline-block py-2 hover:text-secondary">Product Management</Link></li>
+              <li><Link href="/articles" className="inline-block py-2 hover:text-secondary">Guides</Link></li>
             </ul>
           </div>
           <div>
-            <h4 className="text-on-surface font-bold mb-4">Company</h4>
-            <ul className="space-y-3 text-sm">
-              <li><Link href="/about" className="inline-block py-1.5 hover:text-secondary transition-colors">About Us</Link></li>
-              <li><Link href="/privacy" className="inline-block py-1.5 hover:text-secondary transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="inline-block py-1.5 hover:text-secondary transition-colors">Terms &amp; Refunds</Link></li>
+            <h3 className="text-on-surface font-bold mb-2">Company</h3>
+            <ul className="text-sm">
+              <li><Link href="/about" className="inline-block py-2 hover:text-secondary">About us</Link></li>
+              <li><Link href="/privacy" className="inline-block py-2 hover:text-secondary">Privacy policy</Link></li>
+              <li><Link href="/terms" className="inline-block py-2 hover:text-secondary">Terms and refunds</Link></li>
             </ul>
           </div>
         </div>
-        <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-outline-variant/30 text-sm">
-          <p>&copy; 2026 InsightNest. All rights reserved.</p>
-        </div>
+        <p className="max-w-6xl mx-auto px-5 mt-10 pt-6 border-t border-outline-variant/40 text-sm">&copy; 2026 InsightNest. All rights reserved.</p>
       </footer>
     </div>
   );
