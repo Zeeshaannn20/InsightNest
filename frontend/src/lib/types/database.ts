@@ -101,8 +101,10 @@ export interface Quiz extends QuizRow {
 }
 
 /**
- * Note: `correct_answer` is readable by enrolled students through the REST
- * API, so grade server-side and never select this column in the browser.
+ * Note: `correct_answer` and `explanation` are not SELECT-able by anon or
+ * authenticated (migration 20261207130000_hide_quiz_answers), so `select('*')`
+ * on quiz_questions fails — list the other columns. Staff read the answer key
+ * via `rpc('quiz_answer_key', { p_quiz_id })`; grade server-side.
  */
 export type QuizQuestion = QuizQuestionRow;
 

@@ -31,8 +31,9 @@ them have moved over.
 - Owner columns are inconsistent: some tables use `student_id`, others `user_id`.
   This is baked into the data and the RLS policies, so it is left alone; the
   TypeScript layer in `frontend/src/lib/types/` reflects reality per table.
-- `quiz_questions.correct_answer` sits in the same row as the question, so quiz
-  grading must happen server-side and that column must never be selected in the
-  browser.
+- `quiz_questions.correct_answer` and `explanation` sit in the same row as the
+  question. Column grants hide them from `anon`/`authenticated` (so
+  `select('*')` on that table fails); staff use the `quiz_answer_key(quiz_id)`
+  RPC, and grading must happen server-side.
 - The policies in the baseline reproduce production as it stands today. Several
   are over-permissive — see the security phase of the project backlog.
