@@ -13,6 +13,7 @@ export default function AdminAssignmentsPage() {
 
   // Modal & Form States
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [courseId, setCourseId] = useState("");
   const [title, setTitle] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -56,6 +57,30 @@ export default function AdminAssignmentsPage() {
     }
   };
 
+  const openEdit = (a: Assignment) => {
+    setEditingId(a.id);
+    setCourseId(a.course_id);
+    setTitle(a.title);
+    setInstructions(a.description ?? "");
+    // datetime-local wants local "YYYY-MM-DDTHH:mm", not UTC ISO.
+    const d = a.due_date ? new Date(a.due_date) : null;
+    setDeadline(d ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "");
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = async (a: Assignment) => {
+    if (!window.confirm(`Delete "${a.title}"? All student submissions for it will be deleted too. This cannot be undone.`)) return;
+    setError(null);
+    setSuccessMsg(null);
+    const { data: deleted, error: deleteError } = await supabase.from("assignments").delete().eq("id", a.id).select("id");
+    if (deleteError || !deleted?.length) {
+      setError(deleteError?.message ?? "Assignment was not deleted. Check that you have admin access.");
+    } else {
+      setSuccessMsg("Assignment deleted.");
+      fetchAssignments();
+    }
+  };
+
   const handleCreateAssignment = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -68,31 +93,37 @@ export default function AdminAssignmentsPage() {
         throw new Error("Unauthorized user session.");
       }
 
-      const { error: insertError } = await supabase
-        .from("assignments")
-        .insert({
-          course_id: courseId,
-          title,
-          description: instructions || null,
-          due_date: deadline ? new Date(deadline).toISOString() : null,
-        });
+      const fields = {
+        course_id: courseId,
+        title,
+        description: instructions || null,
+        due_date: deadline ? new Date(deadline).toISOString() : null,
+      };
+      // .select() so an update blocked by RLS (0 rows) surfaces as an error.
+      const { data: saved, error: saveError } = editingId
+        ? await supabase.from("assignments").update(fields).eq("id", editingId).select("id")
+        : await supabase.from("assignments").insert(fields).select("id");
 
-      if (insertError) {
-        throw new Error(insertError.message);
+      if (saveError) {
+        throw new Error(saveError.message);
+      }
+      if (!saved?.length) {
+        throw new Error("Assignment was not saved. Check that you have admin access.");
       }
 
-      setSuccessMsg("Assignment created successfully!");
+      setSuccessMsg(editingId ? "Assignment updated successfully!" : "Assignment created successfully!");
       setIsModalOpen(false);
       resetForm();
       fetchAssignments();
     } catch (err: any) {
-      setError(err.message || "Failed to create assignment.");
+      setError(err.message || "Failed to save assignment.");
     } finally {
       setSubmitting(false);
     }
   };
 
   const resetForm = () => {
+    setEditingId(null);
     setCourseId("");
     setTitle("");
     setInstructions("");
@@ -139,18 +170,19 @@ export default function AdminAssignmentsPage() {
                 <th className="px-6 py-4 font-semibold">Title</th>
                 <th className="px-6 py-4 font-semibold">Course</th>
                 <th className="px-6 py-4 font-semibold">Deadline</th>
+                <th className="px-6 py-4 font-semibold text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/20">
               {loading ? (
                 <tr>
-                  <td colSpan={3} className="px-6 py-8 text-center text-on-surface-variant">
+                  <td colSpan={4} className="px-6 py-8 text-center text-on-surface-variant">
                     <span className="material-symbols-outlined animate-spin text-3xl">progress_activity</span>
                   </td>
                 </tr>
               ) : assignments.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-6 py-8 text-center text-on-surface-variant">
+                  <td colSpan={4} className="px-6 py-8 text-center text-on-surface-variant">
                     No assignments found.
                   </td>
                 </tr>
@@ -176,6 +208,26 @@ export default function AdminAssignmentsPage() {
                         </div>
                       )}
                     </td>
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end gap-1">
+                        <button
+                          onClick={() => openEdit(assignment)}
+                          className="p-1.5 hover:bg-surface-container rounded-lg text-on-surface-variant transition-colors"
+                          aria-label={`Edit ${assignment.title}`}
+                          title="Edit"
+                        >
+                          <span className="material-symbols-outlined text-base">edit</span>
+                        </button>
+                        <button
+                          onClick={() => handleDelete(assignment)}
+                          className="p-1.5 hover:bg-error-container rounded-lg text-error transition-colors"
+                          aria-label={`Delete ${assignment.title}`}
+                          title="Delete"
+                        >
+                          <span className="material-symbols-outlined text-base">delete</span>
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))
               )}
@@ -184,12 +236,12 @@ export default function AdminAssignmentsPage() {
         </div>
       </div>
 
-      {/* Create Assignment Modal Dialog */}
+      {/* Create / Edit Assignment Modal Dialog */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/45 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-surface-container-lowest border border-outline-variant/30 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden animate-scale-up">
             <div className="p-6 border-b border-outline-variant/20 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-primary-container">Create Assignment</h2>
+              <h2 className="text-xl font-bold text-primary-container">{editingId ? "Edit Assignment" : "Create Assignment"}</h2>
               <button
                 onClick={() => { setIsModalOpen(false); resetForm(); }}
                 className="p-1 hover:bg-surface-container rounded-lg text-on-surface-variant transition-colors"
@@ -272,7 +324,7 @@ export default function AdminAssignmentsPage() {
                   className="px-4 py-2 bg-primary hover:bg-primary/90 text-white rounded-xl text-sm font-medium transition-colors flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {submitting && <span className="material-symbols-outlined animate-spin text-base">progress_activity</span>}
-                  <span>{submitting ? "Creating..." : "Create"}</span>
+                  <span>{submitting ? "Saving..." : editingId ? "Save" : "Create"}</span>
                 </button>
               </div>
             </form>
