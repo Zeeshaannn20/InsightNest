@@ -88,6 +88,22 @@ export interface Assignment extends AssignmentRow {
   course?: Course;
 }
 
+/**
+ * Class notes (public.course_notes, migration 20261207140000_course_notes).
+ * Hand-written until database.generated.ts is regenerated with that table.
+ */
+export interface CourseNote {
+  id: string;
+  course_id: string;
+  title: string;
+  content: string | null;
+  link_url: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  course?: Course;
+}
+
 export interface Submission extends SubmissionRow {
   user?: Profile;
   assignment?: Assignment;

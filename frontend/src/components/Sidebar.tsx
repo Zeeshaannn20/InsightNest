@@ -22,6 +22,7 @@ const studentNavItems: NavItem[] = [
   { icon: "videocam", label: "Live Classes", href: "/dashboard/live" },
   { icon: "assignment", label: "Assignments", href: "/dashboard/assignments" },
   { icon: "quiz", label: "Quizzes", href: "/dashboard/quizzes" },
+  { icon: "sticky_note_2", label: "Notes", href: "/dashboard/notes" },
   { icon: "how_to_reg", label: "Attendance", href: "/dashboard/attendance" },
   { icon: "campaign", label: "Announcements", href: "/dashboard/announcements" },
   { icon: "workspace_premium", label: "Certificates", href: "/dashboard/certificates" },

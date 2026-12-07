@@ -20,6 +20,7 @@ export default function AdminSidebar() {
     { name: "Live Sessions", href: "/admin/sessions", icon: "video_camera_front" },
     { name: "Assignments", href: "/admin/assignments", icon: "assignment" },
     { name: "Quizzes", href: "/admin/quizzes", icon: "quiz" },
+    { name: "Notes", href: "/admin/notes", icon: "sticky_note_2" },
     { name: "Attendance", href: "/admin/attendance", icon: "how_to_reg" },
     { name: "Articles", href: "/admin/articles", icon: "article" },
     { name: "Announcements", href: "/admin/announcements", icon: "campaign" },
