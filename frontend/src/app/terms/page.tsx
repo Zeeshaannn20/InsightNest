@@ -72,6 +72,7 @@ export default function TermsAndRefundPage() {
                 <li>The issue has been reported to InsightNest Support via email.</li>
                 <li>InsightNest is unable to resolve the reported issue within <strong>48 hours</strong> of receiving complete information.</li>
                 <li>The issue materially prevents the student from accessing or participating in the course.</li>
+                <li>The student has completed at least <strong>50% of the enrolled course</strong> before submitting the request. This gives students time to become familiar with the course content, structure, and teaching approach.</li>
               </ul>
 
               <hr className="my-8 border-outline-variant/30" />
@@ -100,6 +101,10 @@ export default function TermsAndRefundPage() {
               <p className="text-on-surface">
                 Students cannot request refunds solely because they expected advanced topics before completing the scheduled curriculum.
               </p>
+              <h4 className="text-lg font-bold text-on-surface mt-6 mb-2">Google Meet and Live Classes</h4>
+              <p className="text-on-surface">
+                We typically schedule Google Meet sessions and live classes between <strong>7:00 PM and 8:00 PM IST</strong>. We send session notifications only on the day of the session, before it begins.
+              </p>
 
               <hr className="my-8 border-outline-variant/30" />
 
@@ -115,7 +120,11 @@ export default function TermsAndRefundPage() {
                 <li>Existing knowledge of introductory topics.</li>
                 <li>Requests for refunds after the 7-day eligibility period.</li>
                 <li>Failure to follow the published curriculum sequence.</li>
+                <li>Requests based on an issue that InsightNest resolved before the student submitted the refund request.</li>
               </ul>
+              <p className="text-on-surface mt-4">
+                Students retain all refund rights provided by applicable consumer protection law.
+              </p>
 
               <hr className="my-8 border-outline-variant/30" />
 
